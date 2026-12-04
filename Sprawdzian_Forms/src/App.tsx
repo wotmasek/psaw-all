@@ -32,11 +32,9 @@ const initialGuests = [
 function App() {
   const [guests, setGuests] = useState<Guest[]>(initialGuests); 
 
-  const AddGuestList = (Guest: Guest) => {
-    setGuests(() => {
-      return [...guests, Guest]
-    })
-  }; 
+  const AddGuestList = (newGuest: Omit<Guest, "id">) => {
+    setGuests(previous => [...previous, { ...newGuest, id: Date.now() }])
+  };
 
   return (
     <>

@@ -1,15 +1,80 @@
 import { useState } from "react"
 import type { Guest } from "../types"
+import type { ChangeEvent, FormEvent } from "react";
 
-export function AddGuestItem(props: any) {
-    const [guest, setGuest] = useState<Guest>();
+function validateName(name: string) {
+    const nameParts = name.trim().split(/\s+/);
+    return nameParts.length >= 2 && nameParts.every(part => /^\p{L}+(?:[-'][\p{L}]+)*$/u.test(part));
+}
 
-    const ChangeGuest = (event: React.ChangeEvent) => {
-        //event.target.name 
+function validateEmail(email: string) {
+    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return regex.test(email);
+}
+
+function validatePhone(phone: string) {
+    const normalizedPhone = phone.replace(/[\s-]/g, "");
+    return /^(?:\+?48)?\d{9}$/.test(normalizedPhone);
+}
+
+function validateTicketType(ticket: string) {
+    if (ticket == "Standard" || 
+        ticket == "Student" ||
+        ticket == "VIP" || 
+        ticket == "Premium" ||
+        ticket == "Speaker") {
+        return true 
+    } 
+
+    return false
+}
+
+function validateFields(guest: Omit<Guest, "id">) {
+    if (validateName(guest.name) && 
+    validateEmail(guest.email) && 
+    validatePhone(guest.phone) && 
+    validateTicketType(guest.ticketType)) {
+        return true
     }
 
-    const PushGuest = () => {
-        props.AddGuest(guest); 
+    return false
+}
+
+export function AddGuestItem(props: any) {
+    const [guest, setGuest] = useState<Omit<Guest, "id">>({
+        name: "",
+        email: "",
+        phone: "",
+        ticketType: "Standard",
+    });
+    const [submitted, setSubmitted] = useState(false);
+
+    const getValidationClass = (value: string, isValid: boolean) => {
+        if (!value && !submitted) {
+            return "";
+        }
+
+        return isValid ? "is-valid" : "is-invalid";
+    };
+
+    const ChangeGuest = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = event.currentTarget; 
+
+        setGuest(previous => ({
+            ...previous,
+            [name]: value,
+        }));
+    }
+
+    const PushGuest = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setSubmitted(true);
+
+        if (validateFields(guest)) {
+            props.AddGuest(guest); 
+        } else (
+            alert("Niepoprawne dane :(")
+        )
     }
 
     return (
@@ -19,7 +84,7 @@ export function AddGuestItem(props: any) {
             Dodaj uczestnika
             </h2>
 
-            <form>
+            <form onSubmit={PushGuest}>
 
             <div className="mb-3">
                 <label className="form-label">
@@ -27,7 +92,7 @@ export function AddGuestItem(props: any) {
                 </label>
                 <input
                 type="text"
-                className="form-control is-invalid"
+                className={`form-control ${getValidationClass(guest.name, validateName(guest.name))}`}
                 placeholder="Jan Kowalski"
                 name="name"
                 onChange={ChangeGuest}
@@ -43,7 +108,7 @@ export function AddGuestItem(props: any) {
                 </label>
                 <input
                 type="email"
-                className="form-control is-invalid"
+                className={`form-control ${getValidationClass(guest.email, validateEmail(guest.email))}`}
                 name="email"
                 onChange={ChangeGuest}
                 />
@@ -58,7 +123,7 @@ export function AddGuestItem(props: any) {
                 </label>
                 <input
                 type="tel"
-                className="form-control is-invalid"
+                className={`form-control ${getValidationClass(guest.phone, validatePhone(guest.phone))}`}
                 name="phone"
                 onChange={ChangeGuest}
                 />
@@ -71,7 +136,7 @@ export function AddGuestItem(props: any) {
                 <label className="form-label">
                 Rodzaj biletu 
                 </label>
-                <select name="type" onChange={ChangeGuest}>
+                <select name="ticketType" className="form-select" value={guest.ticketType} onChange={ChangeGuest}>
                     <option value="Standard">Standard</option>
                     <option value="Student">Student</option>
                     <option value="VIP">VIP</option>
@@ -86,7 +151,6 @@ export function AddGuestItem(props: any) {
             <button
                 type="submit"
                 className="btn btn-primary w-100"
-                onSubmit={ PushGuest }
             >
                 Dodaj uczestnika
             </button>
