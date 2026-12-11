@@ -1,0 +1,14 @@
+.films {
+  display: flex;
+  justify-content: center;
+}
+
+.film {
+  width: 33%;
+  height: 100vh;
+  padding: 20px;
+}
+
+.film img {
+  width: 100%;
+}
