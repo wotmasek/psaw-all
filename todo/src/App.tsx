@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 import { RenderTask } from './components/RenderTask/RenderTask.tsx';
 import type { Task } from './types.ts';
@@ -29,8 +29,25 @@ const initialTasks: Task[] = [
 ];
 
 function App() {
-  const [tasks, setTasks] = useState<Task[]>(() => [...initialTasks]);
+  const STORAGE_KEY = "my_tasks"; 
+
+  const [tasks, setTasks] = useState<Task[]>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [filter, setFilter] = useState<MyFilter>("all");
+  const [update, setUpdate] = useState(String);
+
+  useEffect(() => {
+    document.title = "Liczba aktywnych zadań: " + String(tasks.filter(task => !task.status).length);
+
+    setUpdate("Ostatnia aktualizacja: " + new Date().toLocaleString('sv-SE'));
+  }); 
+
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  }, [tasks]);
 
   const addTask = (name: string) => {
     setTasks(prev => [
@@ -70,6 +87,7 @@ function App() {
           changeStatus={changeStatus}
         />
       ))}
+      <p>{ update }</p>
     </div>
   );
 }
