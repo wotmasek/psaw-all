@@ -1,7 +1,6 @@
 import type { Utwor } from '../types'
 
 type RenderTrackProps = Utwor & {
-    /** Numer porządkowy utworu na trackliście. */
     numer: number
 }
 
